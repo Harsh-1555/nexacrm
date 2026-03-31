@@ -17,7 +17,9 @@ function h($s) { return htmlspecialchars($s ?? '', ENT_QUOTES); }
 
 $cid = (int)$_SESSION['company_id'];
 $uid = (int)$_SESSION['userid'];
-$roleFilter = $_SESSION['role'] === 'sales' ? " AND o.assigned_to = $uid" : "";
+
+// ✅ Keep alias 'o' consistent
+$roleFilter   = $_SESSION['role'] === 'sales' ? " AND o.assigned_to = $uid" : "";
 $tenantFilter = "AND o.company_id = $cid";
 
 $wonResult = $db->query(
@@ -27,6 +29,7 @@ $wonResult = $db->query(
      LEFT JOIN crm_users   u ON o.assigned_to = u.id
      WHERE o.stage='Won' $tenantFilter $roleFilter ORDER BY o.close_date DESC"
 );
+
 $lostResult = $db->query(
     "SELECT o.*, c.first_name, c.last_name, c.company, u.name as rep_name
      FROM crm_opportunity o
@@ -35,10 +38,13 @@ $lostResult = $db->query(
      WHERE o.stage='Lost' $tenantFilter $roleFilter ORDER BY o.close_date DESC"
 );
 
+// ✅ FIXED HERE: Added alias 'o'
 $totalWonRes = $db->query(
-    "SELECT SUM(value) as total FROM crm_opportunity
-     WHERE stage='Won' AND company_id=$cid $roleFilter"
+    "SELECT SUM(o.value) as total 
+     FROM crm_opportunity o
+     WHERE o.stage='Won' AND o.company_id=$cid $roleFilter"
 );
+
 $totalWon = $totalWonRes->fetch_assoc()['total'] ?? 0;
 
 $pageTitle = 'Won Deals';
