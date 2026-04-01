@@ -108,7 +108,7 @@ class Leads {
                  WHERE id=? AND company_id=? AND assigned_to=?"
             );
             $stmt->bind_param(
-                "ssssssiii",
+                "sssssssiii",
                 $data['name'], $data['email'], $data['phone'],
                 $data['company'], $data['source'], $data['stage'],
                 $data['notes'], $id, $cid, $uid
